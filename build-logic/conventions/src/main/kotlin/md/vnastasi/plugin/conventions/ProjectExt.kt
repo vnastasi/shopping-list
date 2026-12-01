@@ -27,7 +27,12 @@ internal fun Project.configureKotlin() {
 
 context(libs: VersionCatalog)
 internal fun CommonExtension.configureAndroid() {
-    compileSdk = libs.requireVersion("project-compileSdk").toInt()
+    compileSdk {
+        val tokens = libs.requireVersion("project-compileSdk").split(".")
+        version = release(tokens[0].toInt()) {
+            minorApiLevel = tokens.getOrNull(1)?.toInt()
+        }
+    }
 
     defaultConfig.apply {
         minSdk {
