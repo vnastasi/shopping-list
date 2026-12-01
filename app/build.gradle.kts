@@ -26,7 +26,9 @@ android {
 
     defaultConfig {
         applicationId = libs.versions.project.application.id.get()
-        targetSdk = libs.versions.project.targetSdk.get().toInt()
+        targetSdk {
+            version = release(libs.versions.project.targetSdk.get().toInt())
+        }
         versionCode = libs.versions.project.version.code.get().toInt()
         versionName = libs.versions.project.version.name.get()
 
