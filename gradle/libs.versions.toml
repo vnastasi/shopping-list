@@ -3,7 +3,7 @@
 #noinspection UnusedVersionCatalogEntry
 project-application-id = "md.vnastasi.shoppinglist"
 #noinspection UnusedVersionCatalogEntry
-project-compileSdk = "37"
+project-compileSdk = "37.1"
 #noinspection UnusedVersionCatalogEntry
 project-jdk = "21"
 #noinspection UnusedVersionCatalogEntry
