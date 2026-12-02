@@ -6,11 +6,9 @@ import com.android.build.api.dsl.TestedExtension
 import dev.detekt.gradle.Detekt
 import md.vnastasi.plugin.support.apply
 import md.vnastasi.plugin.support.libs
-import md.vnastasi.plugin.support.requirePlugin
-import md.vnastasi.plugin.support.requireVersion
+import org.gradle.accessors.dm.LibrariesForLibs
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
-import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.withType
@@ -20,15 +18,15 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 internal fun Project.configureKotlin() {
     tasks.withType<KotlinCompile>().configureEach {
         compilerOptions {
-            jvmTarget.set(JvmTarget.fromTarget(libs.requireVersion("project-jdk")))
+            jvmTarget.set(JvmTarget.fromTarget(libs.versions.project.jdk.get()))
         }
     }
 }
 
-context(libs: VersionCatalog)
+context(libs: LibrariesForLibs)
 internal fun CommonExtension.configureAndroid() {
     compileSdk {
-        val tokens = libs.requireVersion("project-compileSdk").split(".")
+        val tokens = libs.versions.project.compileSdk.get().split(".")
         version = release(tokens[0].toInt()) {
             minorApiLevel = tokens.getOrNull(1)?.toInt()
         }
@@ -36,13 +34,13 @@ internal fun CommonExtension.configureAndroid() {
 
     defaultConfig.apply {
         minSdk {
-            version = release(libs.requireVersion("project-minSdk").toInt())
+            version = release(libs.versions.project.minSdk.get().toInt())
         }
     }
 
     compileOptions.apply {
-        sourceCompatibility = JavaVersion.toVersion(libs.requireVersion("project-jdk"))
-        targetCompatibility = JavaVersion.toVersion(libs.requireVersion("project-jdk"))
+        sourceCompatibility = JavaVersion.toVersion(libs.versions.project.jdk.get())
+        targetCompatibility = JavaVersion.toVersion(libs.versions.project.jdk.get())
     }
 
     buildTypes.apply {
@@ -53,7 +51,7 @@ internal fun CommonExtension.configureAndroid() {
     }
 
     testCoverage.apply {
-        jacocoVersion = libs.requireVersion("jacoco")
+        jacocoVersion = libs.versions.jacoco.get()
     }
 }
 
@@ -80,10 +78,10 @@ internal fun CommonExtension.configureCompose() {
 }
 
 internal fun Project.configureSimpleLibrary() {
-    pluginManager.apply(libs.requirePlugin("gradle-dependency-analysis"))
-    pluginManager.apply(libs.requirePlugin("gradle-dependency-sort"))
-    pluginManager.apply(libs.requirePlugin("android-library"))
-    pluginManager.apply(libs.requirePlugin("android-cacheFix"))
+    pluginManager.apply(libs.plugins.gradle.dependency.analysis)
+    pluginManager.apply(libs.plugins.gradle.dependency.sort)
+    pluginManager.apply(libs.plugins.android.library)
+    pluginManager.apply(libs.plugins.android.cacheFix)
 
     extensions.configure<LibraryExtension> {
         with(libs) { configureAndroid() }
@@ -104,7 +102,7 @@ internal fun Project.configureTestableLibrary() {
 internal fun Project.configureComposeLibrary() {
     configureSimpleLibrary()
 
-    pluginManager.apply(libs.requirePlugin("compose-compiler"))
+    pluginManager.apply(libs.plugins.compose.compiler)
 
     extensions.configure<LibraryExtension> {
         configureCompose()
@@ -112,10 +110,10 @@ internal fun Project.configureComposeLibrary() {
 }
 
 internal fun Project.configureDetekt() {
-    pluginManager.apply(libs.requirePlugin("detekt2"))
+    pluginManager.apply(libs.plugins.detekt2)
 
     tasks.withType<Detekt>().configureEach {
-        jvmTarget.set(libs.requireVersion("project-jdk"))
+        jvmTarget.set(libs.versions.project.jdk)
 
         reports {
             html.required.set(true)
