@@ -9,10 +9,6 @@ fun PluginManager.apply(plugin: Provider<PluginDependency>) {
     apply(plugin.get().pluginId)
 }
 
-fun PluginManager.withPlugin(plugin: Provider<PluginDependency>, configuration: AppliedPlugin.() -> Unit) {
-    withPlugin(plugin.get().pluginId, configuration)
-}
-
 fun PluginManager.applyAndConfigure(plugin: Provider<PluginDependency>, configuration: AppliedPlugin.() -> Unit) {
     val pluginId = plugin.get().pluginId
     apply(pluginId)

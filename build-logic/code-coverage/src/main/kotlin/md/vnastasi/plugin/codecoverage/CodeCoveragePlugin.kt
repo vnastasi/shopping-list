@@ -1,7 +1,6 @@
 package md.vnastasi.plugin.codecoverage
 
 import md.vnastasi.plugin.support.libs
-import md.vnastasi.plugin.support.requireVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.Directory
@@ -37,7 +36,7 @@ class CodeCoveragePlugin @Inject constructor(
         target.pluginManager.apply("jacoco")
 
         target.extensions.configure<JacocoPluginExtension> {
-            toolVersion = target.libs.requireVersion("jacoco")
+            toolVersion = target.libs.versions.jacoco.get()
         }
 
         target.afterEvaluate {
